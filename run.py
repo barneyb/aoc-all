@@ -305,6 +305,17 @@ def format_time(t: float, conv: str, timeout: float = DEFAULT_TIMEOUT) -> str:
         color = "red"
     return colored(f"{t:{conv}}", color)
 
+line_text = ""
+def echo(txt):
+    global line_text
+    line_text += txt
+    print(f"\r{line_text}", end="")
+def echoln(txt = None):
+    global line_text
+    if txt:
+        line_text += txt
+    print(f"\r{line_text}")
+    line_text=""
 
 def main():
     t0 = time.time()
@@ -345,16 +356,17 @@ def main():
     RULE = colored(
         "=" * (W_LEFT + W_DIVIDER + N_ACCOUNTS * (W_ACCOUNT + W_DIVIDER) + 10), "white"
     )
-    print(f"     {'':>{W_LEFT}}{DIVIDER}", end="")
+
+    echo(f"     {'':>{W_LEFT}}{DIVIDER}")
     for a in TOKENS:
-        print(f"{a:^{W_ACCOUNT}}{DIVIDER}", end="")
-    print()
+        echo(f"{a:^{W_ACCOUNT}}{DIVIDER}")
+    echoln()
     last_year = None
     last_day = None
     for d in to_run:
         if d.year != last_year:
             ys = colored(str(d.year), "red")
-            print(f"{ys} {RULE}")
+            echoln(f"{ys} {RULE}")
             last_year = d.year
             last_day = None
         for p in plugins:
@@ -362,11 +374,11 @@ def main():
                 continue
             if d.day != last_day:
                 ds = colored(f"{d.day:>4}", "green")
-                print(f"{ds} {d.title:<{W_TITLE}}{DIVIDER}", end="")
+                echo(f"{ds} {d.title:<{W_TITLE}}{DIVIDER}")
                 last_day = d.day
             else:
-                print(f"{'':4} {'':{W_TITLE + W_DIVIDER}}", end="")
-            print(f"{p.name:>{W_PLUGIN}}{DIVIDER}", end="")
+                echo(f"{'':4} {'':{W_TITLE + W_DIVIDER}}")
+            echo(f"{p.name:>{W_PLUGIN}}{DIVIDER}")
             total_wall = 0
             total_report = 0
             for token in TOKENS.values():
@@ -389,6 +401,7 @@ def main():
                     if error.startswith("TimeoutError("):
                         mark = MARK_TIMEOUT
                     else:
+                        echoln()
                         print(f"Error retrieving answers: {error}")
                         exit(1)
                 else:
@@ -403,39 +416,38 @@ def main():
                         else:
                             mark += get_mark(puzzle, "b", b, args.autosubmit)
                 mark_stats.update(mark)
-                print(colorize(f"{mark:^{W_ACCOUNT}}{DIVIDER}"), end="")
+                echo(colorize(f"{mark:^{W_ACCOUNT}}{DIVIDER}"))
             if total_report == 0:
-                print(
+                echoln(
                     colored("[", "white")
                     + format_time(total_wall / N_ACCOUNTS, "6.2f")
                     + colored(" s]", "white")
                 )
             else:
-                print(
+                echoln(
                     format_time(total_report / N_ACCOUNTS, "8.3f")
                     + colored("s", "white")
                 )
 
     def time_total(label: str, sec: float):
         s = f"{label}: {sec:7.2f} "
-        print(
+        echo(
             f"{s:>{5 + W_TITLE + W_DIVIDER + W_PLUGIN + W_DIVIDER + N_ACCOUNTS * (W_ACCOUNT + W_DIVIDER) + 8}}",
-            end="",
         )
-        print(colored("s", "white"))
+        echoln(colored("s", "white"))
 
-    print(f"{'':5}{RULE}")
+    echoln(f"{'':5}{RULE}")
     time_total("solve", solve_time)
     time_total("wall", time.time() - t0)
 
     if MARK_INCORRECT in mark_stats:
-        print(colorize(f"¡¡ {mark_stats[MARK_INCORRECT]} incorrect ({MARK_INCORRECT_EMOJI}) !!"))
+        echoln(colorize(f"¡¡ {mark_stats[MARK_INCORRECT]} incorrect ({MARK_INCORRECT_EMOJI}) !!"))
     if MARK_TIMEOUT in mark_stats:
-        print(colorize(f"¡ {mark_stats[MARK_TIMEOUT]} timed out ({MARK_TIMEOUT_EMOJI}) !"))
+        echoln(colorize(f"¡ {mark_stats[MARK_TIMEOUT]} timed out ({MARK_TIMEOUT_EMOJI}) !"))
     if MARK_SKIP in mark_stats:
-        print(colorize(f"{mark_stats[MARK_SKIP]} skipped ({MARK_SKIP})"))
+        echoln(colorize(f"{mark_stats[MARK_SKIP]} skipped ({MARK_SKIP})"))
     if MARK_UNKNOWN in mark_stats:
-        print(colorize(f"{mark_stats[MARK_UNKNOWN]} unknown ({MARK_UNKNOWN_EMOJI}) (not submitted)"))
+        echoln(colorize(f"{mark_stats[MARK_UNKNOWN]} unknown ({MARK_UNKNOWN_EMOJI}) (not submitted)"))
 
 
 if __name__ == "__main__":
