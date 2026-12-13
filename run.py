@@ -268,7 +268,7 @@ def run_with_timeout(
         dt: float = 0.1,
         capture: bool = True,
         **kwargs,
-) -> tuple[str, str, float, int, str]:
+) -> tuple[str, str, int|float, int|None, str]:
     t0 = time.time()
     func = entry_point.load()
     future = _timeout_wrapper(func, capture=capture, timeout=timeout, **kwargs)
@@ -296,10 +296,10 @@ def run_with_timeout(
     return a, b, walltime, reportnanos, error
 
 
-def format_time(t: float, conv: str, timeout: float = DEFAULT_TIMEOUT) -> str:
-    if t < timeout / 4:
+def format_time(t: float, conv: str) -> str:
+    if t < 2:
         color = "green"
-    elif t < timeout / 2:
+    elif t < 5:
         color = "yellow"
     else:
         color = "red"
