@@ -19,18 +19,12 @@ YD = tuple[int, int]
 NS_PER_S = 1_000_000_000
 DEFAULT_TIMEOUT = 30
 AOC_NOW = datetime.datetime.now(tz=ZoneInfo("America/New_York"))
-MARK_CORRECT = "✔"
-MARK_INCORRECT = "✖"
+MARK_CORRECT = "*"
+MARK_INCORRECT = "!"
 MARK_UNKNOWN = "?"
-MARK_SKIP = "-"
-MARK_TIMEOUT = "⧖"
-MARK_LAST_HALF = "*"
-MARK_CORRECT_EMOJI = "✅"
-MARK_INCORRECT_EMOJI = "❌"
-MARK_UNKNOWN_EMOJI = "❓"
-MARK_SKIP_EMOJI = "🔲"
-MARK_TIMEOUT_EMOJI = "⌛"
-MARK_LAST_HALF_EMOJI = "⭐"
+MARK_SKIP = "/"
+MARK_TIMEOUT = "#"
+MARK_LAST_HALF = "."
 MARK_CORRECT_COLORED = colored(MARK_CORRECT, "green")
 MARK_INCORRECT_COLORED = colored(MARK_INCORRECT, "red")
 MARK_UNKNOWN_COLORED = colored(MARK_UNKNOWN, "magenta")
@@ -40,32 +34,12 @@ MARK_LAST_HALF_COLORED = colored(MARK_LAST_HALF, "green")
 
 def colorize(s):
     return (
-        s.replace(f" {MARK_CORRECT}", MARK_CORRECT_EMOJI)
-        .replace(f"{MARK_CORRECT} ", MARK_CORRECT_EMOJI)
-        .replace(MARK_CORRECT, MARK_CORRECT_EMOJI)
-        .replace(f" {MARK_INCORRECT}", MARK_INCORRECT_EMOJI)
-        .replace(f"{MARK_INCORRECT} ", MARK_INCORRECT_EMOJI)
-        .replace(MARK_INCORRECT, MARK_INCORRECT_EMOJI)
-        .replace(f" {MARK_UNKNOWN}", MARK_UNKNOWN_EMOJI)
-        .replace(f"{MARK_UNKNOWN} ", MARK_UNKNOWN_EMOJI)
-        .replace(MARK_UNKNOWN, MARK_UNKNOWN_EMOJI)
-        .replace(f" {MARK_SKIP}", MARK_SKIP_EMOJI)
-        .replace(f"{MARK_SKIP} ", MARK_SKIP_EMOJI)
-        .replace(MARK_SKIP, MARK_SKIP_EMOJI)
-        .replace(f" {MARK_TIMEOUT}", MARK_TIMEOUT_EMOJI)
-        .replace(f"{MARK_TIMEOUT} ", MARK_TIMEOUT_EMOJI)
-        .replace(MARK_TIMEOUT, MARK_TIMEOUT_EMOJI)
-        .replace(f" {MARK_LAST_HALF}", MARK_LAST_HALF_EMOJI)
-        .replace(f"{MARK_LAST_HALF} ", MARK_LAST_HALF_EMOJI)
-        .replace(MARK_LAST_HALF, MARK_LAST_HALF_EMOJI)
+        s.replace(MARK_CORRECT, MARK_CORRECT_COLORED)
+        .replace(MARK_INCORRECT, MARK_INCORRECT_COLORED)
+        .replace(MARK_UNKNOWN, MARK_UNKNOWN_COLORED)
+        .replace(MARK_SKIP, MARK_SKIP_COLORED)
+        .replace(MARK_LAST_HALF, MARK_LAST_HALF_COLORED)
     )
-    # return (
-    #     s.replace(MARK_CORRECT, MARK_CORRECT_COLORED)
-    #     .replace(MARK_INCORRECT, MARK_INCORRECT_COLORED)
-    #     .replace(MARK_UNKNOWN, MARK_UNKNOWN_COLORED)
-    #     .replace(MARK_SKIP, MARK_SKIP_COLORED)
-    #     .replace(MARK_LAST_HALF, MARK_LAST_HALF_COLORED)
-    # )
 
 
 mark_stats = Counter()
@@ -418,6 +392,8 @@ def main():
                         else:
                             mark += get_mark(puzzle, "b", b, args.autosubmit)
                 mark_stats.update(mark)
+                if len(mark) == 2:
+                    mark = mark[0] + " " + mark[1]
                 echo(colorize(f"{mark:^{W_ACCOUNT}}{DIVIDER}"))
             if total_report == 0:
                 echoln(
@@ -442,15 +418,21 @@ def main():
     time_total("avg solve", solve_time / N_ACCOUNTS)
     time_total("wall", time.time() - t0)
 
+    exit = 0
     if MARK_INCORRECT in mark_stats:
-        echoln(colorize(f"¡¡ {mark_stats[MARK_INCORRECT]} incorrect ({MARK_INCORRECT_EMOJI}) !!"))
+        echoln(colorize(f"¡¡ {mark_stats[MARK_INCORRECT]} incorrect ({MARK_INCORRECT}) !!"))
+        exit = 1
     if MARK_TIMEOUT in mark_stats:
-        echoln(colorize(f"¡ {mark_stats[MARK_TIMEOUT]} timed out ({MARK_TIMEOUT_EMOJI}) !"))
+        echoln(colorize(f"¡ {mark_stats[MARK_TIMEOUT]} timed out ({MARK_TIMEOUT}) !"))
+        exit = 2
     if MARK_SKIP in mark_stats:
         echoln(colorize(f"{mark_stats[MARK_SKIP]} skipped ({MARK_SKIP})"))
+        exit = 3
     if MARK_UNKNOWN in mark_stats:
-        echoln(colorize(f"{mark_stats[MARK_UNKNOWN]} unknown ({MARK_UNKNOWN_EMOJI}) (not submitted)"))
+        echoln(colorize(f"{mark_stats[MARK_UNKNOWN]} unknown ({MARK_UNKNOWN}) (not submitted)"))
+        exit = 4
+    return exit
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
