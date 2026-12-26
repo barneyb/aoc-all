@@ -317,6 +317,8 @@ def echoln(txt = None):
     print(f"\r{line_text}")
     line_text=""
 
+
+# noinspection pep8-naming
 def main():
     t0 = time.time()
     solve_time = 0
@@ -437,7 +439,7 @@ def main():
         echoln(colored("s", "white"))
 
     echoln(f"{'':5}{RULE}")
-    time_total("solve", solve_time)
+    time_total("avg solve", solve_time / N_ACCOUNTS)
     time_total("wall", time.time() - t0)
 
     if MARK_INCORRECT in mark_stats:
